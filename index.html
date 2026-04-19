@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkSphere System</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  background:#070A12;
+  color:#fff;
+  display:flex;
+  height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;
+  background:#0f172a;
+  padding:20px;
+  border-right:1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar h2{
+  color:#4da6ff;
+  margin-bottom:15px;
+}
+
+.sidebar button{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  background:none;
+  border:none;
+  color:#aaa;
+  text-align:left;
+  cursor:pointer;
+}
+
+.sidebar button:hover{
+  color:#fff;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  padding:20px;
+  overflow-y:auto;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+
+/* NODE */
+.node{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:0.2s;
+  position:relative;
+}
+
+.node:hover{
+  transform:scale(1.03);
+  background:#1f2937;
+}
+
+/* CONNECTION LINE VISUAL (FAKE) */
+.node::after{
+  content:"";
+  position:absolute;
+  width:2px;
+  height:30px;
+  background:rgba(77,166,255,0.4);
+  bottom:-30px;
+  left:50%;
+  transform:translateX(-50%);
+}
+
+/* BUTTON */
+.btn{
+  margin-top:10px;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  background:#b84dff;
+  color:#fff;
+  cursor:pointer;
+}
+
+/* PANEL */
+.panel{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:15px;
+}
+
+/* FLOW */
+.flow{
+  background:#0f172a;
+  padding:10px;
+  border-radius:10px;
+  margin-top:10px;
+  color:#4da6ff;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>LinkSphere</h2>
+
+  <button onclick="view('hub')">Hub</button>
+  <button onclick="view('map')">System Map</button>
+  <button onclick="view('flows')">Flow Paths</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<h1>LinkSphere Network</h1>
+<p style="color:#aaa;">All systems connected through one intelligence layer</p>
+
+<!-- HUB -->
+<div id="hub">
+
+  <div class="grid">
+
+    <div class="node" onclick="connect('MindTrack','SkillForge')">
+      🧠 MindTrack
+      <p style="color:#aaa;">Emotion System</p>
+    </div>
+
+    <div class="node" onclick="connect('SkillForge','Marketplace')">
+      🎓 SkillForge
+      <p style="color:#aaa;">Learning System</p>
+    </div>
+
+    <div class="node" onclick="connect('Marketplace','SignalX')">
+      🛒 Marketplace
+      <p style="color:#aaa;">Product System</p>
+    </div>
+
+    <div class="node" onclick="connect('AION','All Systems')">
+      🤖 AION Core
+      <p style="color:#aaa;">AI Brain Layer</p>
+    </div>
+
+    <div class="node" onclick="connect('Dashboard','All Systems')">
+      📊 Dashboard OS
+      <p style="color:#aaa;">Control Center</p>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MAP -->
+<div id="map" style="display:none;">
+
+  <div class="panel">
+    <h2>System Connections</h2>
+
+    <div id="connections">
+      No connections yet.
+    </div>
+
+    <button class="btn" onclick="clearLinks()">Reset Links</button>
+  </div>
+
+</div>
+
+<!-- FLOWS -->
+<div id="flows" style="display:none;">
+
+  <div class="panel">
+    <h2>AI Suggested Flows</h2>
+
+    <div class="flow" id="flowText">
+      Connect systems to generate intelligent flow paths.
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+
+let links = [];
+
+function view(page){
+
+  ["hub","map","flows"].forEach(p=>{
+    document.getElementById(p).style.display="none";
+  });
+
+  document.getElementById(page).style.display="block";
+}
+
+/* CONNECT SYSTEMS */
+function connect(a,b){
+
+  links.push({from:a,to:b});
+
+  localStorage.setItem("links", JSON.stringify(links));
+
+  updateMap();
+  generateFlow();
+}
+
+/* MAP */
+function updateMap(){
+
+  const box = document.getElementById("connections");
+
+  if(links.length === 0){
+    box.innerHTML = "No connections yet.";
+    return;
+  }
+
+  box.innerHTML = links.map(l =>
+    `🔗 ${l.from} → ${l.to}`
+  ).join("<br>");
+}
+
+/* FLOW ENGINE */
+function generateFlow(){
+
+  let flow = "";
+
+  if(links.length === 0){
+    flow = "No active system flows.";
+  }
+  else{
+    flow = "User journey detected:\n";
+
+    links.forEach(l=>{
+      flow += `${l.from} → ${l.to} → `;
+    });
+
+    flow += "End System Loop";
+  }
+
+  document.getElementById("flowText").innerText = flow;
+}
+
+/* RESET */
+function clearLinks(){
+  links = [];
+  localStorage.removeItem("links");
+  updateMap();
+  generateFlow();
+}
+
+/* LOAD */
+window.onload = () => {
+
+  const saved = localStorage.getItem("links");
+
+  if(saved){
+    links = JSON.parse(saved);
+  }
+
+  updateMap();
+  generateFlow();
+};
+
+</script>
+
+</body>
+</html>
